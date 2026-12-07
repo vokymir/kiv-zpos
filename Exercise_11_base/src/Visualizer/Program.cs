@@ -24,10 +24,6 @@ namespace MeshEditing
             // DO EDGEBREAKER
 
             var result = new List<CLERS>();
-
-            // contains corners which are on border
-            var border_edges = new List<int>();
-
             var n_tris = data.Indices.Length / 3;
             var n_vtxs = data.Vertices.Length;
 
@@ -37,7 +33,7 @@ namespace MeshEditing
             var gate_stack = new Stack<int>();
 
             // 1)
-            var curr_gate = 0;
+            var curr_gate = 2;
             var curr_tri = curr_gate/3;
             // 2)
             conquered_triangles[curr_tri] = true;
@@ -53,8 +49,8 @@ namespace MeshEditing
                 curr_gate = gate_stack.Pop();
                 // b)
                 var v = table.opposite[curr_gate];
-                var gs = table.p(v);
-                var ge = table.n(v);
+                var gs = table.n(v);
+                var ge = table.p(v);
 
                 conquered_triangles[v / 3] = true;
                 // c)
@@ -70,8 +66,8 @@ namespace MeshEditing
                     continue;
                 }
                 // d)
-                var left_triangle_conquered = conquered_triangles[table.opposite[ge] / 3];
-                var right_triangle_conquered = conquered_triangles[table.opposite[gs] / 3];
+                var left_triangle_conquered = table.opposite[ge] < 0 || conquered_triangles[table.opposite[ge] / 3];
+                var right_triangle_conquered = table.opposite[gs] < 0 || conquered_triangles[table.opposite[gs] / 3];
 
                 // i)
                 if (left_triangle_conquered && !right_triangle_conquered)
@@ -138,14 +134,19 @@ namespace MeshEditing
             Console.WriteLine($"S: {counts[CLERS.S]}");
 
             double entropy = 0;
+            foreach(var item in counts)
+            {
+                var p_i = item.Value / (double)result.Count;
+                if (p_i <= 0) { continue;}
+                entropy += -p_i * Math.Log2(p_i);
+            }
+            Console.WriteLine($"Entropy: {entropy}");
+
             foreach(var item in result)
             {
-                var p_i = counts[item] / (double)result.Count;
-                entropy += p_i * Math.Log(p_i);
+                Console.Write(item);
             }
-            entropy *= -1;
-
-            Console.WriteLine($"Entropy: {entropy}");
+            Console.WriteLine();
         }
     }
 }
